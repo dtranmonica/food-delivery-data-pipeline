@@ -1,0 +1,9 @@
+.venv/
+.env
+__pycache__/
+*.pyc 
+.DS_Store
+.vscode/
+food_delivery_dbt/target/
+food_delivery_dbt/dbt_packages/
+food_delivery_dbt/logs/

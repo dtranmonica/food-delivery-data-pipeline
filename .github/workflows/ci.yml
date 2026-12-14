@@ -1,0 +1,66 @@
+name: Food Delivery Data Pipeline CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  
+jobs:
+  run-etl-and-dbt-tests:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_password
+          POSTGRES_DB: food_delivery
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: ci_password
+      DB_NAME: food_delivery
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-docker.txt
+
+      - name: Initialize OLTP & DW schemas in PostgreSQL
+        env:  
+          PGPASSWORD: ci_password
+        run: |
+          psql -h localhost -U postgres -d food_delivery -f sql/01_create_schema.sql
+          psql -h localhost -U postgres -d food_delivery -f sql/08_star_schema.sql
+          psql -h localhost -U postgres -d food_delivery -f sql/11_etl_metadata.sql
+      
+      - name: Run Python Initial & Daily Incremental ETL 
+        run: |
+          python main.py --mode init 
+          python main.py --mode daily 
+
+      - name: Run dbt transformations & data quality tests
+        working-directory: food_delivery_dbt
+        run: |
+          dbt debug --profiles-dir . 
+          dbt run --profiles-dir .
+          dbt test --profiles-dir .

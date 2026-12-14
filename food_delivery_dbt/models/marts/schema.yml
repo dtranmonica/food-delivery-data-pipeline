@@ -1,0 +1,46 @@
+version: 2
+
+models:
+  - name: dim_users
+    description: "Dimension table containing cleaned customer attributes and signup cohorts."
+    columns:
+      - name: user_id
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_restaurants
+    description: "Dimension table containing partner restaurant details and commission rates."
+    columns:
+      - name: restaurant_id
+        tests:
+          - unique
+          - not_null
+
+  - name: fact_orders
+    description: "Fact table recording completed orders, revenue metrics, and delivery duration."
+    columns:
+      - name: order_id
+        tests:
+          - unique
+          - not_null
+      - name: user_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_users')
+                field: user_id
+      - name: restaurant_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_restaurants')
+                field: restaurant_id
+      - name: status
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['Completed']
+                

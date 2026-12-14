@@ -1,0 +1,30 @@
+version: 2
+
+sources:
+  - name: public
+    description: "Raw OLTP transactional tables for the Food Delivery platform."
+    schema: public
+    tables:
+      - name: users
+        description: "Registered customers."
+        loaded_at_field: updated_at
+        freshness:
+          warn_after: {count: 24, period: hour}
+          error_after: {count: 48, period: hour}
+
+      - name: restaurants
+        description: "Partner restaurants."
+        loaded_at_field: updated_at
+
+      - name: orders
+        description: "Customer food delivery orders."
+        loaded_at_field: updated_at
+        freshness:
+          warn_after: {count: 24, period: hour}
+          error_after: {count: 48, period: hour}
+
+      - name: order_items
+        description: "Line items per order."
+
+      - name: payments
+        description: "Payment transaction linked to orders."

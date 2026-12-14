@@ -1,0 +1,10 @@
+analytics:
+  sla_threshold_mins: 45
+  min_orders_filter: 10
+  rfm_quantiles: 4
+
+simulation:
+  new_users_range: [2, 8]
+  weekday_orders_range: [15, 30]
+  weekend_orders_range: [40, 70]
+  

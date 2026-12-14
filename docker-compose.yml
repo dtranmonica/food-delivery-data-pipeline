@@ -1,0 +1,41 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: food_delivery_postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: docker_password
+      POSTGRES_DB: food_delivery
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./sql/01_create_schema.sql:/docker-entrypoint-initdb.d/01_create_schema.sql
+      - ./sql/08_star_schema.sql:/docker-entrypoint-initdb.d/02_star_schema.sql
+      - ./sql/11_etl_metadata.sql:/docker-entrypoint-initdb.d/03_etl_metadata.sql
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-food_delivery}" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+  pipeline:
+    build: .
+    container_name: food_delivery_pipeline
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB-PASSWORD: docker_password
+      DB_NAME: food_delivery
+    command: >
+      sh -c "
+        python main.py --mode init &&
+        cd food_delivery_dbt &&
+        dbt run --profiles-dir . &&
+        dbt test --profiles-dir . 
+      "
+volumes:
+  postgres_data:
