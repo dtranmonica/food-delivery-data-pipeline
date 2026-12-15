@@ -42,4 +42,7 @@ The pipeline follows a layered warehouse design separating transactional ingesti
 |     - dbt Source Freshness (`updated_at` SLA monitoring)                  |
 |     - 11 automated dbt tests (`unique`, `not_null`, `relationships`)      |
 |     - Docker Compose multi-container orchestration & GitHub Actions       |
-+---------------------------------------------------------------------------+       
++---------------------------------------------------------------------------
+
+### dbt Data Lineage Graph
+![dbt Data Lineage Graph](reports/dbt_lineage.png)
