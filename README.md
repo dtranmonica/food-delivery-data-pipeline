@@ -44,5 +44,9 @@ The pipeline follows a layered warehouse design separating transactional ingesti
 |     - Docker Compose multi-container orchestration & GitHub Actions       |
 +---------------------------------------------------------------------------
 
-### dbt Data Lineage Graph
-![dbt Data Lineage Graph](reports/dbt_lineage.png)
+### Reports and Additional Diagrams
+* [dbt Data Lineage Graph](reports/dbt_data_lineage.png)
+* [System Architecture] (reports/architect_diagram.png)
+* [Star Schema ERD] (reports/star_schema_erd.png)
+* [Exploratory & Business Analytics Charts](reports/figures/)
+
